@@ -24,10 +24,6 @@ public class StartPlay : MonoBehaviour {
     void Update() {
         float time = Time.timeSinceLevelLoad;
 
-        // -------------------------
-        // LUZ DA LÂMPADA
-        // -------------------------
-
         float lightT = time / lightDuration;
         lightT = Mathf.Clamp01(lightT);
 
@@ -36,11 +32,6 @@ public class StartPlay : MonoBehaviour {
 
         officeLight.pointLightOuterRadius =
             Mathf.Lerp(startRadius, finalRadius, lightT);
-
-
-        // -------------------------
-        // LUZ AMBIENTE
-        // -------------------------
 
         // Só começa depois de 1 segundo
         float globalT = Mathf.InverseLerp(

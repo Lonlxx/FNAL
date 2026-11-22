@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using System.Collections;
 
@@ -9,6 +8,8 @@ public class CameraButton : MonoBehaviour {
     public SpriteRenderer buttonRenderer;
     public SpriteRenderer animationRenderer;
     public Collider2D buttonCollider;
+    public SpriteRenderer monitorUI;
+    public MonitorController monitorController;
 
     [Header("Animação")]
     public Sprite[] hoverFrames;
@@ -36,6 +37,9 @@ public class CameraButton : MonoBehaviour {
 
         if(animationRenderer != null)
             animationRenderer.enabled = false;
+
+        if(monitorUI != null)
+            monitorUI.enabled = false;
     }
 
     void Update() {
@@ -78,17 +82,6 @@ public class CameraButton : MonoBehaviour {
         if(isAnimating)
             return;
 
-        if(hoverFrames == null || hoverFrames.Length == 0) {
-            Debug.LogWarning("Ainda não adicionaste os frames!");
-            return;
-        }
-
-        if(animationRenderer == null || buttonRenderer == null) {
-            Debug.LogWarning(
-                "Falta associar os SpriteRenderers no Inspector!");
-            return;
-        }
-
         animationCoroutine = StartCoroutine(PlayMonitorAnimation());
     }
 
@@ -102,6 +95,10 @@ public class CameraButton : MonoBehaviour {
 
         buttonRenderer.enabled = false;
 
+        // Esconder a UI quando começa a fechar.
+        if(isOpen && monitorUI != null)
+            monitorUI.enabled = false;
+
         if(buttonCollider != null)
             buttonCollider.enabled = false;
 
@@ -110,8 +107,10 @@ public class CameraButton : MonoBehaviour {
         float delay = 1f / Mathf.Max(1f, framesPerSecond);
 
         if(!isOpen) {
+
             // Abrir: primeiro frame até ao último.
             for(int i = 0;i < hoverFrames.Length;i++) {
+
                 animationRenderer.sprite = hoverFrames[i];
 
                 if(i < hoverFrames.Length - 1)
@@ -119,9 +118,19 @@ public class CameraButton : MonoBehaviour {
             }
 
             isOpen = true;
+
+
+            if(monitorController != null)
+                monitorController.OpenMonitor();
+
         } else {
+
+
+            if(monitorController != null)
+                monitorController.CloseMonitor();
+
             // Fechar: último frame até ao primeiro.
-            for(int i = hoverFrames.Length - 1;i >= 0;i--) {
+            for(int i = hoverFrames.Length - 2;i >= 0;i--) {
                 animationRenderer.sprite = hoverFrames[i];
 
                 if(i > 0)
@@ -129,11 +138,17 @@ public class CameraButton : MonoBehaviour {
             }
 
             isOpen = false;
+
+
         }
 
 
         // A animação desaparece sempre quando os frames terminam.
         animationRenderer.enabled = false;
+
+        // Mostrar a UI quando termina a abertura.
+        if(isOpen && monitorUI != null)
+            monitorUI.enabled = true;
 
         // O estado da câmara acompanha o estado final do monitor.
         if(officeLook != null)
